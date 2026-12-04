@@ -27,6 +27,7 @@ Phase phase();
 bool sensorOk();
 const Seed &seed();
 const char *creatureName();
+const char *creatureUrl();  // link to the last hatched creature (the bare page before the first one)
 const char *mood();
 bool secret();                        // the rare pink palette
 uint32_t oneIn();                     // chance of exactly this creature: 1 in N

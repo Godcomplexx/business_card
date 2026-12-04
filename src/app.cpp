@@ -68,7 +68,9 @@ void commitNfc(uint32_t now) {
   }
   const auto &link = cfg::LINKS[(uint8_t)id];
   const uint32_t t0 = millis();
-  const bool ok = id == LinkId::VCard ? nfc::writeVCard(link.payload) : nfc::writeUri(link.payload);
+  const char *payload = id == LinkId::Easter ? bio::creatureUrl() : link.payload;
+  const bool ok = id == LinkId::VCard ? nfc::writeVCard(payload) : nfc::writeUri(payload);
+  if (ok) Serial.println(payload);
   Serial.printf("NFC write %s: %s (%lu ms)\n", link.label, ok ? "OK" : "FAIL", (unsigned long)(millis() - t0));
   if (ok) {
     writtenLink = (int)id;
@@ -330,6 +332,10 @@ void tick() {
     if (after != before) {
       markDirty();
       if (after == bio::Phase::Idle) pet::wake(now);
+      if (after == bio::Phase::Reveal) {  // a new creature: put its link into the tag
+        writtenLink = -1;
+        scheduleNfc(now, 0);
+      }
     }
     if (after != bio::Phase::Idle && after != bio::Phase::Reveal) lastActivity = now;
     if (after == bio::Phase::Idle) pet::update(now);

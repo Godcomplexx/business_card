@@ -10,7 +10,7 @@ struct Blip {
   int8_t rssi;     // dBm
   bool wifi;
 };
-constexpr int MAX_BLIPS = 48;  // drawn; the counters keep counting
+constexpr int MAX_BLIPS = 24;  // only the strongest are drawn; the counters keep counting
 
 void enter(uint32_t now);
 void leave();

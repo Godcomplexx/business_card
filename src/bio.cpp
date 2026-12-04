@@ -123,6 +123,7 @@ uint32_t simStart = 0, simSamples = 0;
 
 Seed sd;
 Creature cr;
+char url[160] = "";  // web card of the last hatched creature
 
 // signal processing
 float dc = 0, smooth = 0, envelope = 0, prev = 0;
@@ -268,6 +269,10 @@ void makeCreature() {
                   MOUTH_W[cr.mouth] / 1000.0f * LEG_W[cr.legs] / 1000.0f * SKIN_W[cr.spots] / 1000.0f *
                   (cr.pink ? PINK_CHANCE : (1 - PINK_CHANCE) * COLOUR_W[colour] / 1000.0f);
   cr.oneIn = (uint32_t)(1.0f / p + 0.5f);
+  // The page gets the exact parts, so it shows the very same creature.
+  snprintf(url, sizeof(url), "%s?g=%u%u%u%u%u&s=%u&c=%u&b=%u&name=%s&r=%.2f", cfg::CREATURE_URL, cr.top, cr.body,
+           cr.eyes, cr.mouth, cr.legs, cr.spots, cr.pink ? 4 : colour, sd.bpm, cr.name,
+           max(topPercent(cr.oneIn), 0.01f));
 }
 
 const lcd::Palette &palette() {
@@ -512,6 +517,7 @@ Phase phase() { return ph; }
 bool sensorOk() { return sensor::present(); }
 const Seed &seed() { return sd; }
 const char *creatureName() { return cr.name; }
+const char *creatureUrl() { return url[0] ? url : cfg::CREATURE_URL; }
 const char *mood() { return moodName(); }
 bool secret() { return cr.pink; }
 uint32_t oneIn() { return cr.oneIn; }

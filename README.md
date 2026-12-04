@@ -8,7 +8,7 @@ A wearable badge on the XIAO ESP32-S3 with a colour display, a small OLED and a 
 |---|---|---|
 | 01 LinkedIn | ID card with animation, tap to connect | NFC link: LinkedIn / Telegram |
 | 02 Radar | Nearby Bluetooth LE devices and Wi-Fi points | start the count over |
-| 03 Bio | Pixel face; a finger on the pulse sensor hatches a creature from your heartbeat | face mood / rescan |
+| 03 Bio | Pixel face; a finger on the pulse sensor hatches a creature from your heartbeat; NFC then opens its web card (`creature/`, GitHub Pages) | face mood / rescan |
 | 04 QR | QR codes | next code |
 
 Holding B1 puts the badge to sleep.

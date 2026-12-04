@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bio Creature</title>
+<meta name="description" content="A pixel creature hatched from a heartbeat on Daria Melnikova's bio-badge.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #161712; color: #eceee1; font: 14px/1.6 "Space Mono", monospace; min-height: 100vh;
+         display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 28px 16px 40px; text-align: center; }
+  h1 { font: 12px/1.6 "Press Start 2P", monospace; }
+  canvas { width: min(300px, 82vw); height: auto; border-radius: 24px; image-rendering: pixelated; }
+  .rank { display: flex; align-items: center; gap: 10px; font: 12px "Press Start 2P", monospace; flex-wrap: wrap; justify-content: center; }
+  .boxes { display: flex; gap: 4px; }
+  .boxes i { width: 12px; height: 12px; border: 2px solid #a7b85e; }
+  .boxes i.on { background: #a7b85e; }
+  .button { display: block; width: min(326px, 100%); padding: 19px; border-radius: 28px; border: 2px solid #a7b85e;
+            background: #a7b85e; color: #161712; font: 13px "Press Start 2P", monospace; text-decoration: none; cursor: pointer; }
+  .button.ghost { background: none; color: #a7b85e; }
+  p { max-width: 34ch; color: #96988c; }
+  nav a { color: #eceee1; margin: 0 8px; }
+  h2 { font: 16px/1.6 "Press Start 2P", monospace; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1 id="head">HATCHED ON A BIO-BADGE</h1>
+<canvas id="card" width="688" height="1200" aria-label="Pixel creature card"></canvas>
+<div class="rank" id="rank" hidden><span class="boxes" id="boxes"></span><span id="rankText"></span></div>
+<button class="button" id="save" hidden>SAVE CARD</button>
+<div id="empty" hidden>
+  <h2>CATCH YOUR OWN</h2>
+  <p style="margin:12px auto 20px">Meet Daria, put a finger on the badge, then tap it with your phone.</p>
+</div>
+<a class="button ghost" href="https://t.me/Shash_d">MESSAGE ME</a>
+<p>Hatched on Daria Melnikova&rsquo;s Bio-Badge</p>
+<nav><a href="https://www.linkedin.com/in/darya-melnikova-a94590400/">LinkedIn</a><a href="https://github.com/Godcomplexx">GitHub</a><a href="https://t.me/Shash_d">Telegram</a></nav>
+<script>
+const D = {"TOPS":[["...#.......#...","....#.....#....",".....#...#....."],["...#.......#...","...##.....##...","...###...###..."],[".......###.....",".......##......",".......#......."],["..#.........#..","..##.......##..","...##.....##..."],[".....#.#.#.....",".....#####.....",".....#####....."],["...............","...##.....##...","..####...####.."],["...#...........","...##.....####.","...###...###..."],[".........###...","........##.....",".......#......."],["...........##..","....#......#...","...###....#...."]],"BODIES":[["....#######....","...#.......#...","..#.........#..","..#.........#..","..#.........#..","..#.........#..","..#.........#..","..#.........#..","...#.......#...","....#######...."],["..###########..","..#.........#..","..#.........#..","..#.........#..","..#.........#..","..#.........#..","..#.........#..","..#.........#..","..#.........#..","..###########.."],["......###......","....##...##....","...#.......#...","..#.........#..",".#...........#.",".#...........#.",".#...........#.",".#...........#.","..#.........#..","...#########..."],["...###...###...","..#...###...#..",".#...........#.",".#...........#.",".#...........#.","..#.........#..","..#.........#..","..#.........#..","...#.......#...","....#######...."],[".....#####.....","...##.....##...","..#.........#..","..#.........#..",".#...........#.",".#...........#.",".#...........#.",".#...........#.",".#...........#.",".#############."],["...............","....#######....","..##.......##..",".#...........#.",".#...........#.",".#...........#.",".#...........#.",".#...........#.",".#...........#.","..###########.."],["....#######....","...#.......#...","..#.........#..","..#.........#..","..#.........#..","..#.........#.#","..#.........#.#","..#.........##.","...#.......#...","....#######...."],["........##.....","....####..#....","...#.......#...","...#........#..","..#.........#..","..#.........#..","..#.........#..","..#.........#..","...#.......#...","....#######...."],[".....#####.....","....#.....#....","...#.......#...","...#.......#...","...#.......#...","...#.......#...","...#.......#...","...#.......#...","....#.....#....",".....#####....."]],"EYES":[["....##...##....","....##...##....","..............."],["...............","....###.###....","..............."],[".....#...#.....","....#.#.#.#....","..............."],[".....##..##....","....###.###....","....###.###...."],["......###......","......#.#......","......###......"],["....#.#.#.#....",".....#...#.....","....#.#.#.#...."],[".....#...##....","....#.#..##....","..............."],["....#######....","....#..#..#....","....#######...."],["....###........","....#.#...#....","....###........"]],"MOUTHS":[[".....#...#.....","......###......"],[".....#####.....","......###......"],[".....#####.....","......#.#......"],[".......#.......","..............."],[".....#.#.#.....","......#.#......"],[".....#####.....","........##....."],["...###.#.###...","......#.#......"],["....#...#...#..",".....#.#.#.#..."]],"LEGS":[[".....#...#.....",".....#...#.....","....##...##...."],["...#..#.#..#...","..#...#.#...#..",".#....#.#....#."],[".....##.##.....","....###.###....","..............."],["......###......",".......#.......",".....#####....."],["...#.#...#.#...","...#.#...#.#...","..##.##.##.##.."],[".....#....#....",".....#....##...","....##........."],[".....#...#.....",".....#...#..#..","....##...###..."]],"CHEEKS":[[5,3],[5,4],[5,10],[5,11]],"BELLY":[[7,6],[7,7],[7,8],[8,6],[8,7],[8,8]],"SPECKLES":[[5,3],[5,4],[6,3],[6,4],[5,11],[1,9],[7,6],[8,4],[7,10],[8,8],[8,9],[6,11]]};
+const PAL = [ // bg, ghost, ink, mid: calm, cozy, lively, fiery, secret
+  ["#96bcd8", "#89aecb", "#12243e", "#547090"], ["#a7b85e", "#9aab55", "#2b3510", "#627030"],
+  ["#eabc5c", "#dbae52", "#442a08", "#9e7026"], ["#f09076", "#e0826a", "#44120c", "#a44a3a"],
+  ["#f280b0", "#e372a2", "#4a082a", "#a83e6c"]];
+const SKINS = ["STEADY", "FLOWY", "WILD"];
+
+// ---- parameters from the badge: ?g=top,body,eyes,mouth,legs digits &s &c &b &name &r
+function readCreature() {
+  const q = new URLSearchParams(location.search);
+  const g = q.get("g") || "";
+  const int = (k, lo, hi) => { const v = Number(q.get(k)); return q.has(k) && Number.isInteger(v) && v >= lo && v <= hi ? v : null; };
+  const limits = [D.TOPS, D.BODIES, D.EYES, D.MOUTHS, D.LEGS].map(t => t.length);
+  const s = int("s", 0, 2), c = int("c", 0, 4), b = int("b", 30, 240);
+  const name = q.get("name") || "", r = Number(q.get("r"));
+  if (!/^\d{5}$/.test(g) || [...g].some((d, i) => +d >= limits[i]) || s === null || c === null || b === null || !/^[A-Z]{2,10}$/.test(name))
+    return null;
+  const [top, body, eyes, mouth, legs] = [...g].map(Number);
+  return { top, body, eyes, mouth, legs, s, c, b, name, r: r > 0 && r <= 100 ? r : null };
+}
+const real = readCreature();
+const cr = real || { top: 7, body: 0, eyes: 8, mouth: 0, legs: 6, s: 0, c: 1, b: 75, name: "TAXI", r: null };
+const mood = cr.b < 65 ? "CALM" : cr.b < 85 ? "COZY" : cr.b < 100 ? "LIVELY" : "FIERY";
+
+// ---- the same drawing rules as the badge (bio.cpp)
+const W = 15, H = 10, body = D.BODIES[cr.body];
+const out = Array.from({ length: H + 2 }, () => Array(W + 2).fill(false));
+out[0][0] = true;
+for (let grew = true; grew;) {
+  grew = false;
+  for (let r = 0; r < H + 2; r++) for (let k = 0; k < W + 2; k++) {
+    if (out[r][k]) continue;
+    const wall = r >= 1 && r <= H && k >= 1 && k <= W && body[r - 1][k - 1] === "#";
+    if (!wall && ((r && out[r - 1][k]) || (r <= H && out[r + 1][k]) || (k && out[r][k - 1]) || (k <= W && out[r][k + 1])))
+      out[r][k] = grew = true;
+  }
+}
+const inside = (r, k) => !out[r + 1][k + 1] && body[r][k] !== "#";
+
+function dots(breath, blink) {
+  const eyes = D.EYES[blink ? 2 : cr.eyes];
+  const feature = (r, k) => (r >= 2 && r < 5 && eyes[r - 2][k] === "#") || (r >= 5 && r < 7 && D.MOUTHS[cr.mouth][r - 5][k] === "#");
+  const ink = [], mid = [];
+  D.LEGS[cr.legs].forEach((l, r) => [...l].forEach((ch, k) => { if (ch === "#") ink.push([k, 19 + r]); }));
+  for (let r = 0; r < H; r++) for (let k = 0; k < W; k++)
+    if (body[r][k] === "#" || (cr.s === 1 && inside(r, k) ? !feature(r, k) : feature(r, k))) ink.push([k, 9 + r + breath]);
+  let gap = 0;
+  while (!body[gap].includes("#")) gap++;
+  D.TOPS[cr.top].forEach((l, r) => [...l].forEach((ch, k) => { if (ch === "#") ink.push([k, 6 + gap + r + breath]); }));
+  for (let k = 0; k < W; k++) { // roots of ears over a sloping head
+    if (D.TOPS[cr.top][2][k] !== "#") continue;
+    let r = gap;
+    while (r < H && body[r][k] !== "#") r++;
+    if (r === H || r - gap > 4) continue;
+    for (let y = gap; y < r; y++) ink.push([k, 9 + y + breath]);
+  }
+  const pattern = list => list.forEach(([r, k]) => { if (inside(r, k) && !feature(r, k)) mid.push([k, 9 + r + breath]); });
+  if (cr.s === 0) pattern(D.BELLY);
+  if (cr.s <= 1) pattern(D.CHEEKS);
+  if (cr.s === 2) pattern(D.SPECKLES);
+  return { ink, mid };
+}
+
+const canvas = document.getElementById("card"), g = canvas.getContext("2d");
+const S = 4; // card pixels per badge pixel (172 x 300)
+function draw(t) {
+  const period = 60000 / cr.b, inBeat = t % period;
+  const frame = dots(inBeat >= period / 2 ? 1 : 0, Math.floor(t / period) % 5 === 4 && inBeat < 150);
+  const [bg, ghost, ink, mid] = PAL[cr.c];
+  const cell = (c, r, color) => { g.fillStyle = color; g.fillRect((c * 9 + 1) * S, ((r - 4) * 9 + 1) * S, 7 * S, 7 * S); };
+  g.fillStyle = bg; g.fillRect(0, 0, canvas.width, canvas.height);
+  for (let r = 4; r < 38; r++) for (let c = 0; c < 19; c++) cell(c, r, ghost);
+  frame.mid.forEach(([c, r]) => cell(c + 2, r, mid));
+  frame.ink.forEach(([c, r]) => cell(c + 2, r, ink));
+  const label = (text, y, size) => {
+    g.font = `${8 * size * S}px "Press Start 2P", monospace`;
+    g.textAlign = "center"; g.textBaseline = "top";
+    const w = g.measureText(text).width + 8 * S;
+    g.fillStyle = bg; g.fillRect((canvas.width - w) / 2, (y - 3) * S, w, (8 * size + 6) * S);
+    g.fillStyle = ink; g.fillText(text, canvas.width / 2, y * S);
+  };
+  label(cr.name, 166, Math.min(3, Math.floor(160 / (cr.name.length * 8))));
+  label(`${cr.b} BPM`, 200, 2);
+  label(cr.c === 4 ? "SECRET" : mood, 228, 2);
+  label(SKINS[cr.s], 252, 2);
+}
+
+if (real) {
+  document.getElementById("save").hidden = false;
+  if (cr.r !== null) {
+    const level = cr.r >= 28 ? 1 : cr.r >= 8 ? 2 : cr.r >= 1.5 ? 3 : cr.r >= 0.2 ? 4 : 5;
+    document.getElementById("rank").hidden = false;
+    document.getElementById("boxes").innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= level ? "on" : ""}"></i>`).join("");
+    document.getElementById("rankText").textContent = `${["COMMON", "UNUSUAL", "RARE", "EPIC", "MYTHIC"][level - 1]} \u00b7 TOP ${cr.r.toFixed(cr.r >= 10 ? 0 : cr.r >= 1 ? 1 : 2)}%`;
+  }
+} else {
+  document.getElementById("head").textContent = "DEMO CREATURE";
+  document.getElementById("empty").hidden = false;
+  canvas.style.opacity = "0.6";
+}
+
+document.getElementById("save").addEventListener("click", () => {
+  draw(0); // the resting pose
+  canvas.toBlob(async blob => {
+    const file = new File([blob], `${cr.name}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+});
+
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loop(t) { draw(still ? 0 : t); if (!still) requestAnimationFrame(loop); }
+document.fonts.load('16px "Press Start 2P"').catch(() => {}).then(() => requestAnimationFrame(loop));
+</script>
+</body>
+</html>

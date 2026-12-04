@@ -60,6 +60,9 @@ struct Link {
   const char *payload;  // what goes into NFC + QR
 };
 
+// The web page that shows a hatched creature (creature/index.html, served by GitHub Pages).
+constexpr const char *CREATURE_URL = "https://godcomplexx.github.io/business_card/creature/";
+
 constexpr Link LINKS[] = {
     {"LINKEDIN", "https://www.linkedin.com/in/darya-melnikova-a94590400/"},
     {"BEHANCE", "https://www.behance.net/your-profile"},  // not used until there is a real address (see QR_TARGETS)
@@ -73,7 +76,7 @@ constexpr Link LINKS[] = {
      "EMAIL:you@example.com\r\n"
      "URL:https://godcomplexx.github.io/portfolio/\r\n"
      "END:VCARD\r\n"},
-    {"EASTER EGG", "https://einkoracle.org"},
+    {"CREATURE", CREATURE_URL},  // mode 3: gets the hatched creature appended, see bio::creatureUrl()
     {"TELEGRAM", "https://t.me/Shash_d"},  // https, not tg://: opens the app or a web page
 };
 
@@ -127,12 +130,12 @@ constexpr const char *AVATAR[12] = {
 // ---------- Mode 2: SIGNAL RADAR ----------
 constexpr uint32_t RADAR_BLE_SECONDS = 4;       // BLE listening time in each round
 constexpr uint32_t RADAR_WIFI_MS_PER_CHANNEL = 140;
-constexpr int RADAR_BLE_MIN_DBM = -70;          // "this room": weaker Bluetooth is not counted or drawn
-constexpr int RADAR_WIFI_MIN_DBM = -78;         // there are few routers, they may be a bit further
-constexpr uint32_t RADAR_BLE_FORGET_MS = 12000;   // short: old random addresses fade quickly
-constexpr uint32_t RADAR_WIFI_FORGET_MS = 20000;
+constexpr int RADAR_BLE_MIN_DBM = -64;          // "this room", about 1.5-3 m: weaker Bluetooth is ignored
+constexpr int RADAR_WIFI_MIN_DBM = -68;         // your own networks, not the neighbours'
+constexpr uint32_t RADAR_BLE_FORGET_MS = 8000;    // short: the radar follows what is here right now
+constexpr uint32_t RADAR_WIFI_FORGET_MS = 8000;
 constexpr float RADAR_SMOOTHING = 0.4f;         // 0..1: how fast a new reading moves the average
 constexpr uint32_t RADAR_TURN_MS = 3000;       // one turn of the sweep beam
-constexpr int RADAR_NEAR_DBM = -35, RADAR_FAR_DBM = -78;  // drawn at the centre / at the edge
+constexpr int RADAR_NEAR_DBM = -35, RADAR_FAR_DBM = -68;  // drawn at the centre / at the edge
 
 }  // namespace cfg
